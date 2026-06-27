@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: hello-world- # Name prefix for the Workflow
+  namespace: argo
+spec:
+  serviceAccountName: argo-workflow-argo-workflows-workflow-controller
+  entrypoint: hello-world # Defines "hello-world" as the main template
+  templates:
+    - name: hello-world # Template name
+      container:
+        image: busybox
+        command: ["echo"]
+        args: ["hello world"] # Runs "echo" with "hello world"
+        imagePullPolicy: Always
+        env:
+          - name: ENV
+            value: test
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "100Mi"
+          limits:
+            cpu: "400m"
+            memory: "200Mi"

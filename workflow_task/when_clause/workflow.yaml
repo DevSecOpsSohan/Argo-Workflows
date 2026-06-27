@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: when-clause-
+spec:
+  serviceAccountName: argo-workflow-argo-workflows-workflow-controller
+  entrypoint: when-clause
+  templates:
+  - name: when-clause
+    steps:
+    - - name: determine-path
+        template: generate-condition
+    - - name: approval
+        template: manual-approve
+    - - name: Execute-on-condition
+        template: conditional-step
+        when: "{{steps.determine-path.outputs.result}} == 'execute'"
+
+  - name: generate-condition
+    script:
+      image: busybox
+      command: [sh]
+      source: |
+        echo "execute"
+
+  - name: manual-approve
+    suspend: {}
+
+  - name: conditional-step
+    container:
+      image: busybox
+      command: [echo]
+      args: ["Workflow Successfully Executed"]

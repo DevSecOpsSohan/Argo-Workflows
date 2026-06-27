@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: global-parameter-
+spec:
+  serviceAccountName: argo-workflow-argo-workflows-workflow-controller
+  entrypoint: global-parameter
+  arguments:
+    parameters: [{name: message, value: "This is Global Argument"}]
+  templates:
+  - name: global-parameter
+    steps:
+    - - name: first-step
+        template: print-message
+        arguments:
+          parameters: [{name: message, value: "This is First Task Specific Argument"}]
+    - - name: second-step
+        template: print-message
+        arguments:
+          parameters:
+          - name: message
+            value: "{{workflow.parameters.message}}"
+    - - name: third-step
+        template: print-message
+        arguments:
+          parameters: [{name: message, value: "This is Third Task Specific Argument"}]
+
+  - name: print-message
+    inputs:
+      parameters:
+        - name: message
+    script:
+      image: busybox
+      command: [echo]
+      args: ["{{inputs.parameters.message}}"]

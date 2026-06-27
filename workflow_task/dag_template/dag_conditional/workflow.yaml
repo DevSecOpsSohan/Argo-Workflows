@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: dag-template-
+spec:
+  serviceAccountName: argo-workflow-argo-workflows-workflow-controller
+  entrypoint: dag-template
+  templates:
+    - name: dag-template
+      dag:
+        tasks:
+          - name: initialize
+            template: echo
+            arguments:
+              parameters:
+                - name: message
+                  value: "A"
+
+          - name: branch-1
+            dependencies: [initialize]
+            template: echo
+            arguments:
+              parameters:
+                - name: message
+                  value: "B"
+            when: "{{tasks.initialize.outputs.result}} == 'A'"
+
+          - name: branch-2
+            dependencies: [initialize]
+            template: echo
+            arguments:
+              parameters:
+                - name: message
+                  value: "C"
+            when: "{{tasks.initialize.outputs.result}} == 'A'"
+
+          - name: branch-3
+            dependencies: [branch-1]
+            template: echo
+            arguments:
+              parameters:
+                - name: message
+                  value: "D"
+            when: "{{tasks.branch-1.outputs.result}} == 'B'"
+
+          - name: branch-4
+            dependencies: [branch-2]
+            template: echo
+            arguments:
+              parameters:
+                - name: message
+                  value: "E"
+            when: "{{tasks.branch-2.outputs.result}} == 'C'"
+
+    - name: echo
+      inputs:
+        parameters:
+          - name: message
+      container:
+        image: busybox
+        command: ["sh", "-c"]
+        args: ["echo {{inputs.parameters.message}}"]

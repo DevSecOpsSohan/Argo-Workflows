@@ -1,0 +1,23 @@
+# Workflow Definition
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: hello-world-wf-global-arg-  # Generates a unique workflow name with this prefix
+spec:
+  entrypoint: print-message                 # Entry point of the workflow (first template to execute)
+  serviceAccountName: argo-workflow-argo-workflows-workflow-controller  # Kubernetes Service Account with permissions to run workflows
+  arguments:
+    parameters:
+      - name: message
+        value: "Hello world - Argo Workflow template"  # Global parameter value passed into the workflow
+  templates:
+    - name: print-message                   # Defines a step-based template named "print-message"
+      steps:
+        - - name: print-message             # Name of the step within this template
+            templateRef:                    # Reference to an external WorkflowTemplate
+              name: workflow-template-submittable   # Name of the WorkflowTemplate to reuse
+              template: print-message              # Template within the WorkflowTemplate to execute
+            arguments:                             # Passes parameters to the referenced template
+              parameters:
+                - name: message
+                  value: "{{workflow.parameters.message}}"  # Passes the global workflow parameter to the template

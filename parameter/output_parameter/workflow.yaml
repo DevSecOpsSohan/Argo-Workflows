@@ -1,0 +1,52 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: output-parameter-
+spec:
+  serviceAccountName: argo-workflow-argo-workflows-workflow-controller
+  entrypoint: output-parameter
+  arguments:
+    parameters:
+      - name: message
+        value: "This is Global Argument"
+  templates:
+    - name: output-parameter
+      steps:
+        - - name: create-file
+            template: create-file
+            arguments:
+              parameters:
+                - name: filename
+                  value: "/tmp/data_file.txt"
+        - - name: print-content
+            template: print-content
+            arguments:
+              parameters:
+                - name: file-content
+                  value: "{{steps.create-file.outputs.parameters.created-file}}"
+
+    - name: create-file
+      inputs:
+        parameters:
+          - name: filename
+      script:
+        image: alpine
+        command: [sh, -c]
+        args:
+          - touch {{inputs.parameters.filename}} && echo 'Dummy content' > {{inputs.parameters.filename}}
+      outputs:
+        parameters:
+          - name: created-file
+            valueFrom:
+              path: /tmp/data_file.txt
+
+
+    - name: print-content
+      inputs:
+        parameters:
+          - name: file-content
+      script:
+        image: busybox
+        command: [sh, -c]
+        args:
+          - echo "{{inputs.parameters.file-content}}"

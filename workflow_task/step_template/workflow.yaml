@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: step-template-
+spec:
+  serviceAccountName: argo-workflow-argo-workflows-workflow-controller
+  entrypoint: step-template
+  templates:
+  - name: step-template
+    steps:
+    - - name: first-step
+        template: print-message
+        arguments:
+          parameters: [{name: message, value: "This is First step"}]
+    - - name: second-step
+        template: print-message
+        arguments:
+          parameters: [{name: message, value: "This is Second step"}]
+    - - name: third-step
+        template: print-message
+        arguments:
+          parameters: [{name: message, value: "This is Third step"}]
+
+  - name: print-message
+    inputs:
+      parameters:
+        - name: message
+    script:
+      image: busybox
+      command: [echo]
+      args: ["{{inputs.parameters.message}}"]

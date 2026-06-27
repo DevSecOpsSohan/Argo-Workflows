@@ -1,0 +1,15 @@
+# WorkflowTemplate Definition
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: workflow-template-parameter  # Name of the reusable WorkflowTemplate
+spec:
+  templates:
+    - name: print-message              # Template within the WorkflowTemplate that defines a task
+      inputs:                          # Declares input parameters required by this template
+        parameters:
+          - name: message              # Parameter to be passed dynamically during execution
+      container:
+        image: busybox                 # Lightweight container image used to run the task
+        command: [echo]                # Command to run in the container
+        args: ["{{inputs.parameters.message}}"]  # Uses the input parameter to print the message

@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: suspend-template-
+spec:
+  serviceAccountName: argo-workflow-argo-workflows-workflow-controller
+  entrypoint: suspend
+  templates:
+  - name: suspend
+    steps:
+    - - name: first-step
+        template: first-step
+    - - name: manual-approve
+        template: manual-approve
+    - - name: delay
+        template: delay
+    - - name: final-step
+        template: final-step
+
+  - name: first-step
+    container:
+      image: busybox
+      command: [echo]
+      args: ["hello world"]
+
+  - name: manual-approve
+    suspend: {}
+
+  - name: delay
+    suspend:
+      duration: "20"    # Must be a string. Default unit is seconds. Could also be a Duration, e.g.: "2m", "6h"
+
+  - name: final-step
+    container:
+      image: busybox
+      command: [echo]
+      args: ["Workflow Successfully Executed"]
